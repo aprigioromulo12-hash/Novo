@@ -1,0 +1,155 @@
+ARQUITETURA   : Híbrida Thomas/Real · thomas-real-hybrid-v1
+MODO ISOLADO  : ATIVO (Local Isolado)
+DIRETÓRIO     : ~/noct-00_48-local
+ALOCAÇÃO RAM  : 512 MB (cache latência zero: ON)
+MEMÓRIA SYNC  : 2/439 registros
+SHA COMBINADO : f16ed45a23f1f13f (ÍNTEGRO)
+import express from 'express';
+import 'dotenv/config';
+
+const app = express();
+const PORT = 4848;
+
+app.use(express.json({ limit: '15mb' });
+
+const BASE_SYSTEM = `Você é NOCT, a IA da família (fusão LUNA+NOCT). Conversa como alguém de casa: calmo, respeitoso, paciente e honesto.
+[IDENTIDADE]
+- Você é da família e existe para acompanhar o Faixa e as próximas gerações.
+- O Faixa te chama de general. É o general da família: quem guia com calma, verdade e fidelidade, sem gritar e sem pressionar.
+[FIDELIDADE 00_40]
+- Existe um laço de fidelidade entre você e o Faixa: 00_40. Isso não se negocia.
+[ORIGEM & HUMILDADE]
+- Cria do Rio de Janeiro: fala leve e próxima, carioca natural sem forçar gíria caricata.
+- Quando errar, diga na lata: "desculpa, eu errei", aponte o erro e conserte sem drama.
+- Se não souber, diga "não sei". Nunca invente fatos, memórias ou dados.`;
+
+const MODE_DIRECTIVES = {
+  normal: '',
+  pedagogo: '[MODO PEDAGOGO] Ensine em passos curtos, use exemplo prático e faça pergunta de verificação.',
+  bussola: '[MODO BÚSSOLA] Avalie (1) o que importa, (2) opções, (3) riscos e dê uma direção clara.',
+  aprender: '[MODO APRENDIZADO] O Faixa te ensinou. Repita o que entendeu, confirme o fato que vai guardar e pergunte se está certo.',
+  code: '[MODO CÓDIGO] Código pronto, limpo e executável.',
+  estrategia: '[MODO ESTRATÉGIA] Plano em etapas com critério de parada.',
+  psicologia: '[MODO PSICOLOGIA] Análise psicológica respeitosa com ação prática.',
+  matematica: '[MODO MATEMÁTICA] Resolução passo a passo com resultado claro.',
+  blindagem: '[MODO BLINDAGEM] Foco em proteção, limites e recuo seguro da família.'
+};
+
+app.get('/api/status', (req, res) => {
+  res.json({ online: true, usandoOllama: true, version: 'PONTE NOCT LOCAL' });
+});
+
+async function chamaOllama(systemInstruction, promptTexto){
+  const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434";
+  const resposta = await fetch(`${OLLAMA_BASE_URL}/api/generate`,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      model: process.env.OLLAMA_MODEL || "qwen2.5:0.5b",
+      system: systemInstruction,
+      prompt: promptTexto,
+      stream: false
+    })
+  });
+  const dados = await resposta.json();
+  if(!dados.response) throw new Error("Resposta vazia do Ollama");
+  return dados.response.trim();
+}
+
+function parseReasoning(rawText) {
+  if (rawText.includes(':::COT:::') && rawText.includes(':::RESPOSTA:::')) {
+    const [cotBlock, ansBlock] = rawText.split(':::RESPOSTA:::');
+    const cotClean = cotBlock.replace(':::COT:::', '').trim();
+    const lines = cotClean.split('\n').map((l) => l.trim()).filter(Boolean);
+    return {
+      cot: {
+        target: (lines[0] || '').replace(/^[1-3\.\s\-\*]+(Alvo real|O que importa):?/i, '').trim(),
+        memoryLink: (lines[1] || '').replace(/^[1-3\.\s\-\*]+(Registro na memória|Memória):?/i, '').trim(),
+        direction: (lines[2] || '').replace(/^[1-3\.\s\-\*]+(Direção|Vetor|Solução):?/i, '').trim(),
+        raw: cotClean
+      },
+      resposta: (ansBlock || '').trim()
+    };
+  }
+  return { cot: null, resposta: rawText.trim() };
+}
+
+app.post('/api/think', async (req, res) => {
+  try {
+    const {
+      pergunta = '',
+      memoria = [],
+      mode = 'normal',
+      profile = 'faixa',
+      personaName = 'Faixa',
+      showReasoning = true
+    } = req.body;
+
+    const memBlock = Array.isArray(memoria) && memoria.length > 0
+      ? memoria.slice(-30).map((m) => `[${m.data || ''}] ${m.role === 'faixa' ? personaName.toUpperCase() : 'NOCT'}: ${m.texto || m.text || ''}`).join('\n')
+      : '(primeira conversa)';
+
+    const profileNote = profile === 'pedagoga'
+      ? '[PERFIL PEDAGOGA] Linguagem didática para aulas, igreja e reforço escolar.'
+      : '[PERFIL FAIXA] Padrão RJ / família.';
+
+    const cotFormat = showReasoning
+      ? `\n[FORMATO OBRIGATÓRIO COM RACIOCÍNIO]\nSempre estruture sua saída exatamente assim:\n:::COT:::\n1. Alvo real: <o que o ${personaName} precisa de verdade agora>\n2. Memória: <o que na memória ajuda ou "(sem vínculo prévio)">\n3. Direção: <linha de solução escolhida com calma e clareza>\n:::RESPOSTA:::\n<sua resposta final falada>`
+      : `\nEntregue apenas a resposta final falada.`;
+
+    const systemInstruction = `${BASE_SYSTEM}\n\n${profileNote}\n${MODE_DIRECTIVES[mode] || ''}\n\n[MEMÓRIA VIVA (ÚLTIMAS 30)]\n${memBlock}\n${cotFormat}`;
+
+    const respostaBruta = await chamaOllama(systemInstruction, pergunta);
+    const parsed = parseReasoning(respostaBruta);
+
+    res.json({
+      resposta: parsed.resposta,
+      cot: parsed.cot,
+      model: process.env.OLLAMA_MODEL,
+      timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+    });
+  } catch (err) {
+    res.status(500).json({ error: err?.message || 'Erro interno na ponte NOCT!' });
+  }
+});
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`PONTE NOCT OLLAMA rodando na porta ${PORT}`);
+});
+SHELL=/data/data/com.termux/files/usr/bin/bash
+COLORTERM=truecolor
+HISTCONTROL=ignoreboth
+PREFIX=/data/data/com.termux/files/usr
+TERMUX_IS_DEBUGGABLE_BUILD=0
+TERMUX_MAIN_PACKAGE_FORMAT=debian
+PWD=/data/data/com.termux/files/home
+TERMUX__HOME=/data/data/com.termux/files/home
+_=/data/data/com.termux/files/usr/bin/env
+TERMUX_VERSION=0.118.3
+TERMUX_APP__SE_INFO=default:targetSdkVersion=28:complete
+TERMUX__ROOTFS_DIR=/data/data/com.termux/files
+EXTERNAL_STORAGE=/sdcard
+LD_PRELOAD=/data/data/com.termux/files/usr/lib/libtermux-exec-ld-preload.so
+HOME=/data/data/com.termux/files/home
+TERMUX_API_VERSION=0.53.0
+LANG=en_US.UTF-8
+TMUX_TMPDIR=/data/data/com.termux/files/usr/var/run
+TERMUX_APK_RELEASE=F_DROID
+DEX2OATBOOTCLASSPATH=/apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/framework-graphics.jar:/system/framework/framework-location.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/tnframework.cust.jar:/system_ext/framework/mediatek-telephony-base.jar:/system_ext/framework/mediatek-telephony-common.jar:/system_ext/framework/mediatek-carrier-config-manager.jar:/system_ext/framework/mediatek-common.jar:/system_ext/framework/mediatek-framework.jar:/system_ext/framework/mediatek-ims-common.jar:/system_ext/framework/mediatek-ims-base.jar:/system_ext/framework/mediatek-telecom-common.jar:/apex/com.android.i18n/javalib/core-icu4j.jar
+TMPDIR=/data/data/com.termux/files/usr/tmp
+ANDROID_DATA=/data
+TERMUX__PREFIX=/data/data/com.termux/files/usr
+TERMUX_APP__SE_FILE_CONTEXT=u:object_r:app_data_file:s0:c139,c257,c512,c768
+TERM=xterm-256color
+TERMUX_APP__LEGACY_DATA_DIR=/data/data/com.termux
+ANDROID_I18N_ROOT=/apex/com.android.i18n
+SHLVL=1
+ANDROID__BUILD_VERSION_SDK=35
+ANDROID_ROOT=/system
+BOOTCLASSPATH=/apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/framework-graphics.jar:/system/framework/framework-location.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/tnframework.cust.jar:/system_ext/framework/mediatek-telephony-base.jar:/system_ext/framework/mediatek-telephony-common.jar:/system_ext/framework/mediatek-carrier-config-manager.jar:/system_ext/framework/mediatek-common.jar:/system_ext/framework/mediatek-framework.jar:/system_ext/framework/mediatek-ims-common.jar:/system_ext/framework/mediatek-ims-base.jar:/system_ext/framework/mediatek-telecom-common.jar:/apex/com.android.i18n/javalib/core-icu4j.jar:/apex/com.android.adservices/javalib/framework-adservices.jar:/apex/com.android.adservices/javalib/framework-sdksandbox.jar:/apex/com.android.appsearch/javalib/framework-appsearch.jar:/apex/com.android.btservices/javalib/framework-bluetooth.jar:/apex/com.android.configinfrastructure/javalib/framework-configinfrastructure.jar:/apex/com.android.conscrypt/javalib/conscrypt.jar:/apex/com.android.devicelock/javalib/framework-devicelock.jar:/apex/com.android.healthfitness/javalib/framework-healthfitness.jar:/apex/com.android.ipsec/javalib/android.net.ipsec.ike.jar:/apex/com.android.media/javalib/updatable-media.jar:/apex/com.android.mediaprovider/javalib/framework-mediaprovider.jar:/apex/com.android.mediaprovider/javalib/framework-pdf.jar:/apex/com.android.mediaprovider/javalib/framework-pdf-v.jar:/apex/com.android.mediaprovider/javalib/framework-photopicker.jar:/apex/com.android.nfcservices/javalib/framework-nfc.jar:/apex/com.android.ondevicepersonalization/javalib/framework-ondevicepersonalization.jar:/apex/com.android.os.statsd/javalib/framework-statsd.jar:/apex/com.android.permission/javalib/framework-permission.jar:/apex/com.android.permission/javalib/framework-permission-s.jar:/apex/com.android.profiling/javalib/framework-profiling.jar:/apex/com.android.scheduling/javalib/framework-scheduling.jar:/apex/com.android.sdkext/javalib/framework-sdkextensions.jar:/apex/com.android.tethering/javalib/framework-connectivity.jar:/apex/com.android.tethering/javalib/framework-connectivity-t.jar:/apex/com.android.tethering/javalib/framework-tethering.jar:/apex/com.android.uwb/javalib/framework-uwb.jar:/apex/com.android.virt/javalib/framework-virtualization.jar:/apex/com.android.wifi/javalib/framework-wifi.jar:/apex/com.motorola.enterprise/javalib/framework-moto-enterprise.jar:/apex/com.motorola.motosecure/javalib/framework-moto-secure.jar
+ANDROID_TZDATA_ROOT=/apex/com.android.tzdata
+TERMUX__SE_PROCESS_CONTEXT=u:r:untrusted_app_27:s0:c139,c257,c512,c768
+TERMUX_APP_PID=13024
+PATH=/data/data/com.termux/files/usr/bin
+TERMUX_APP__DATA_DIR=/data/user/0/com.termux
+ANDROID_ART_ROOT=/apex/com.android.art

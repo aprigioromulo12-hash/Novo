@@ -1,0 +1,1409 @@
+<!DOCTYPE html>  <html lang="pt-BR">  
+<head>  
+  <meta charset="UTF-8" />  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />  
+  <meta name="theme-color" content="#0a0b12" />  
+  <title>LUNA 00_48 • Companheira &amp; Voz Doce Mineira</title>  
+  <style>  
+    :root {  
+      --bg: #0a0b12;  
+      --bg-panel: #100e18;  
+      --bg-card: #161322;  
+      --bg-hover: #1f1a30;  
+      --pink: #f472b6;  
+      --fuchsia: #d946ef;  
+      --fuchsia-dim: rgba(217, 70, 239, 0.25);  
+      --green: #10b981;  
+      --cyan: #22d3ee;  
+      --amber: #f59e0b;  
+      --rose: #fb7185;  
+      --text: #e8e4f0;  
+      --text-dim: #9d94b0;  
+      --border: #2c2340;  
+      --font-mono: 'Courier New', Courier, monospace;  
+    }  
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }  
+    body {  
+      background-color: var(--bg);  
+      color: var(--text);  
+      font-family: var(--font-mono);  
+      min-height: 100vh;  
+      display: flex;  
+      justify-content: center;  
+    }  
+    .crt-overlay {  
+      position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.35;  
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),  
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));  
+      background-size: 100% 3px, 6px 100%;  
+    }  
+    .app {  
+      width: 100%; max-width: 980px; height: 100vh;  
+      display: flex; flex-direction: column; padding: 10px;  
+      background-color: var(--bg);  
+    }  
+    button {  
+      font-family: var(--font-mono); border: none; cursor: pointer; border-radius: 4px;  
+      transition: all 0.15s ease; white-space: nowrap;  
+    }  
+    button:active { transform: scale(0.97); }  
+    header.hud {  
+      border: 1px solid rgba(217, 70, 239, 0.7);  
+      background: rgba(0, 0, 0, 0.92);  
+      padding: 10px 12px;  
+      border-radius: 6px;  
+      box-shadow: 0 0 18px rgba(232, 121, 249, 0.18);  
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;  
+      font-size: 12px;  
+    }  
+    .hud-left, .hud-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }  
+    .brand { display: flex; align-items: center; gap: 6px; font-weight: bold; color: #f5d0fe; font-size: 14px; letter-spacing: 1px; }  
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--fuchsia); box-shadow: 0 0 8px var(--fuchsia); }  
+    .dot.active { background: var(--pink); animation: pulse 1s infinite; }  
+    .pill {  
+      padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;  
+      border: 1px solid var(--border); background: #0c0a14; color: var(--text);  
+      display: inline-flex; align-items: center; gap: 5px;  
+    }  
+    .pill-pink { border-color: rgba(244, 114, 182, 0.55); background: rgba(112, 26, 117, 0.35); color: #fbcfe8; }  
+    .pill-green { border-color: rgba(16, 185, 129, 0.45); background: rgba(6, 78, 59, 0.35); color: #6ee7b7; }  
+    .pill-cyan { border-color: rgba(34, 211, 238, 0.55); background: rgba(8, 51, 68, 0.4); color: #a5f3fc; }  
+    .pill-amber { border-color: rgba(245, 158, 11, 0.5); background: rgba(69, 26, 3, 0.4); color: #fde68a; }  
+    .pill-rose { border-color: rgba(251, 113, 133, 0.5); background: rgba(76, 5, 25, 0.4); color: #fda4af; }  
+    .voice-group { display: inline-flex; border: 1px solid rgba(244, 114, 182, 0.55); border-radius: 4px; overflow: hidden; }  
+    .voice-group button { border-radius: 0; padding: 4px 8px; font-size: 11px; font-weight: bold; background: rgba(112, 26, 117, 0.45); color: #fbcfe8; }  
+    .voice-group button.off { background: #18181b; color: #71717a; }  
+    .voice-group span { padding: 4px 7px; font-size: 10px; font-weight: bold; background: #000; color: #f9a8d4; border-left: 1px solid rgba(244, 114, 182, 0.4); }  .tabs { display: flex; gap: 6px; margin-top: 8px; border-bottom: 1px solid var(--border); }  
+.tab-btn {  
+  padding: 6px 12px; font-size: 12px; font-weight: bold; border-radius: 5px 5px 0 0;  
+  border: 1px solid transparent; border-bottom: none; background: rgba(0, 0, 0, 0.4); color: var(--text-dim);  
+}  
+.tab-btn.active-luna { background: #12101c; border-color: rgba(192, 38, 211, 0.5); color: #f9a8d4; }  
+.tab-btn.active-cyan { background: #080c10; border-color: var(--cyan); color: #a5f3fc; box-shadow: 0 0 10px rgba(34, 211, 238, 0.25); }  
+
+.chat-box {  
+  flex: 1; margin: 10px 0; padding: 14px; background: var(--bg-panel);  
+  border: 1px solid rgba(112, 26, 117, 0.45); border-radius: 6px;  
+  overflow-y: auto; display: flex; flex-direction: column; gap: 10px;  
+}  
+.msg-row { display: flex; flex-direction: column; }  
+.msg-row.faixa { align-items: flex-end; }  
+.msg-row.luna, .msg-row.note, .msg-row.err { align-items: flex-start; }  
+.bubble {  
+  max-width: 90%; padding: 11px 13px; border-radius: 0 6px 6px 0;  
+  border-left: 4px solid; font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;  
+}  
+.msg-row.faixa .bubble { background: #16231a; border-left-color: #34d399; color: #ecfdf5; }  
+.msg-row.luna .bubble { background: #1a1626; border-left-color: var(--fuchsia); border-top: 1px solid rgba(112,26,117,0.35); border-right: 1px solid rgba(112,26,117,0.35); border-bottom: 1px solid rgba(112,26,117,0.35); color: #f3e8ff; }  
+.msg-row.err .bubble { background: #2a161a; border-left-color: var(--rose); color: #fecdd3; }  
+.msg-head {  
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;  
+  font-size: 11px; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px dashed rgba(244, 114, 182, 0.25);  
+}  
+.msg-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: bold; color: #f5d0fe; }  
+.mini-tag { font-size: 9px; padding: 1px 5px; border-radius: 3px; border: 1px solid; }  
+.msg-actions { display: flex; align-items: center; gap: 5px; }  
+.msg-btn {  
+  padding: 2px 7px; font-size: 10px; border-radius: 3px; background: rgba(0, 0, 0, 0.45);  
+  color: #f9a8d4; border: 1px solid rgba(217, 70, 239, 0.35);  
+}  
+.msg-btn.speaking { background: #831843; color: #fff; animation: pulse 1s infinite; }  
+
+.cot-card {  
+  margin-bottom: 10px; border: 1px solid rgba(217, 70, 239, 0.4); border-radius: 4px;  
+  background: rgba(0, 0, 0, 0.72); overflow: hidden;  
+}  
+.cot-toggle {  
+  width: 100%; display: flex; align-items: center; justify-content: space-between;  
+  padding: 7px 10px; font-size: 11px; font-weight: bold; color: #f5d0fe;  
+  background: linear-gradient(90deg, rgba(112, 26, 117, 0.45), #000, rgba(131, 24, 67, 0.35));  
+  border-bottom: 1px solid rgba(112, 26, 117, 0.35);  
+}  
+.cot-body { padding: 10px; font-size: 11px; display: flex; flex-direction: column; gap: 8px; }  
+.cot-step { border-left: 2px solid; padding-left: 8px; line-height: 1.45; }  
+.cot-s1 { border-color: rgba(244, 114, 182, 0.6); }  
+.cot-s2 { border-color: rgba(16, 185, 129, 0.6); }  
+.cot-s3 { border-color: rgba(245, 158, 11, 0.6); background: rgba(120, 53, 15, 0.12); padding-top: 3px; padding-bottom: 3px; }  
+.cot-label { font-size: 10px; font-weight: bold; margin-bottom: 2px; display: block; }  
+
+.presets { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 6px; }  
+.preset-btn {  
+  padding: 4px 9px; font-size: 11px; background: rgba(0,0,0,0.65); color: #d4d4d8;  
+  border: 1px solid #27272a; border-radius: 4px;  
+}  
+.preset-btn:hover { border-color: var(--pink); color: #fbcfe8; }  
+
+.composer { display: flex; gap: 8px; align-items: center; }  
+.input-wrap { flex: 1; position: relative; }  
+.input-prefix { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--pink); }  
+.composer input {  
+  width: 100%; padding: 11px 12px 11px 30px; background: #000; color: #fce7f3;  
+  border: 1px solid rgba(217, 70, 239, 0.6); border-radius: 5px; font-family: var(--font-mono); font-size: 13px; outline: none;  
+}  
+.composer input:focus { border-color: var(--pink); box-shadow: 0 0 12px rgba(244, 114, 182, 0.3); }  
+.send-btn {  
+  padding: 11px 16px; background: rgba(112, 26, 117, 0.85); color: #fce7f3;  
+  border: 1px solid var(--pink); font-weight: bold; font-size: 12px;  
+}  
+.sub-footer { display: flex; justify-content: space-between; font-size: 10px; color: #71717a; padding-top: 5px; }  
+
+.nucleo-page {  
+  display: none; flex: 1; margin: 10px 0; padding: 14px; background: #080c10;  
+  border: 1px solid rgba(34, 211, 238, 0.65); border-radius: 6px;  
+  overflow-y: auto; flex-direction: column; gap: 14px;  
+}  
+.nucleo-page.open { display: flex; }  
+.stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }  
+.stage-card {  
+  padding: 10px; border-radius: 5px; border: 1px solid #27272a; background: rgba(0,0,0,0.65);  
+  text-align: left; color: #a1a1aa; font-size: 11px;  
+}  
+.stage-card.active { border-color: var(--cyan); background: rgba(8, 51, 68, 0.55); color: #cffafe; }  
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }  
+.box-dark { padding: 12px; background: rgba(0,0,0,0.72); border: 1px solid #27272a; border-radius: 6px; font-size: 11px; }  
+
+.modal-bg {  
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86); z-index: 9000;  
+  display: none; align-items: center; justify-content: center; padding: 14px;  
+}  
+.modal-bg.open { display: flex; }  
+.modal {  
+  width: 100%; max-width: 600px; max-height: 90vh; background: #110e19;  
+  border: 1px solid rgba(217, 70, 239, 0.75); border-radius: 7px;  
+  display: flex; flex-direction: column; overflow: hidden;  
+}  
+.modal.green { border-color: rgba(16, 185, 129, 0.75); background: #0f1419; }  
+.modal.cyan { border-color: rgba(34, 211, 238, 0.75); background: #0b0f14; }  
+.modal-head {  
+  padding: 12px 14px; background: rgba(0, 0, 0, 0.9); border-bottom: 1px solid var(--border);  
+  display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: bold;  
+}  
+.modal-body { padding: 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; font-size: 12px; }  
+.modal-foot {  
+  padding: 10px 14px; background: rgba(0,0,0,0.9); border-top: 1px solid var(--border);  
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px;  
+}  
+.modal input[type="text"], .modal input[type="password"], .modal textarea {  
+  width: 100%; padding: 8px 10px; background: #000; border: 1px solid #3f3f46; color: var(--text);  
+  border-radius: 4px; font-family: var(--font-mono); font-size: 12px; outline: none;  
+}  
+.mem-card { padding: 9px; background: rgba(0,0,0,0.65); border: 1px solid #27272a; border-radius: 4px; display: flex; justify-content: space-between; gap: 8px; }  
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+  </style>  
+</head>  
+<body>  
+  <div id="crtOverlay" class="crt-overlay"></div>    <div class="app">  
+    <header class="hud">  
+      <div class="hud-left">  
+        <div class="brand">  
+          <span id="statusDot" class="dot"></span>  
+          <span>🌙 LUNA 00_48</span>  
+        </div>  
+        <button id="btnCompanion" class="pill pill-pink" title="Abrir perfil da Luna">  
+          <span>♥ SINTONIA: <span id="bondPct">88%</span></span>  
+          <span id="bondMood">(Acolhedora)</span>  
+        </button>  
+        <button id="btnMemTop" class="pill pill-green" title="Abrir memória afetiva">  
+          <span>MEMÓRIA: <span id="memCount">0</span></span>  
+        </button>  
+        <span id="statusLabel" class="pill pill-pink">ON LOCAL</span>  
+      </div>  <div class="hud-right">  
+    <div class="voice-group">  
+      <button id="btnVoiceToggle" title="Ativar ou pausar voz doce mineira automática">VOZ LUNA: ON</button>  
+      <span>MINEIRA (MG)</span>  
+    </div>  
+    <button id="btnDirect" class="pill" title="Conversar sem precisar usar !">MODO: !</button>  
+    <button id="btnSound" class="pill pill-green" title="Efeitos sonoros">🔊 SOM</button>  
+    <button id="btnNucleo" class="pill pill-cyan" title="Abrir Núcleo Vivo (Função Estalada)">📡 NÚCLEO LUNA</button>  
+    <button id="btnTelemetry" class="pill pill-cyan" title="Modal rápido de Telemetria">⚡ TELE</button>  
+    <button id="btnSettings" class="pill" title="Configurações da Luna">⚙️</button>  
+    <button id="btnClearTop" class="pill pill-rose" title="Limpar memória e chat">🗑️ LIMPAR</button>  
+  </div>  
+</header>  
+
+<div class="tabs">  
+  <button id="tabChat" class="tab-btn active-luna">💬 CHAT DA LUNA</button>  
+  <button id="tabNucleo" class="tab-btn">📡 NÚCLEO VIVO (FUNÇÃO ESTALADA) 00_48</button>  
+</div>  
+
+<main id="chatView" class="chat-box" role="log" aria-label="Conversa com a Luna"></main>  
+
+<section id="nucleoView" class="nucleo-page">  
+  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid rgba(34,211,238,0.35); padding-bottom:10px;">  
+    <div style="display:flex; align-items:center; gap:8px;">  
+      <button id="btnBackChat" class="pill">← TERMINAL</button>  
+      <strong style="color:var(--cyan); font-size:13px;">NÚCLEO DE RACIOCÍNIO VIVO • FUNÇÃO ESTALADA (00_48)</strong>  
+    </div>  
+    <div style="display:flex; gap:8px;">  
+      <button id="btnRunCycle" class="pill pill-cyan">⟳ EXECUTAR CICLO</button>  
+      <button id="btnInjectNucleo" class="pill pill-green">➤ DISPARAR NO CHAT</button>  
+    </div>  
+  </div>  
+
+  <div id="stageGrid" class="stage-grid"></div>  
+  <div id="stageDetail" class="box-dark" style="border-color:rgba(34,211,238,0.45); color:#cffafe;"></div>  
+
+  <div class="grid-2">  
+    <div class="box-dark">  
+      <div style="color:var(--green); font-weight:bold; margin-bottom:8px;">VETORES ATMOSFÉRICOS EM TEMPO REAL</div>  
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">  
+        <div style="padding:8px; background:#090d12; border:1px solid #27272a; border-radius:4px;">  
+          <div style="color:#71717a; font-size:10px;">GRADIENTE TÉRMICO</div>  
+          <strong style="color:#67e8f9; font-size:14px;">-1.8 °C/h</strong>  
+        </div>  
+        <div style="padding:8px; background:#090d12; border:1px solid #27272a; border-radius:4px;">  
+          <div style="color:#71717a; font-size:10px;">SATURAÇÃO LCL</div>  
+          <strong id="satReadout" style="color:#fcd34d; font-size:14px;">98.9%</strong>  
+        </div>  
+        <div style="padding:8px; background:#090d12; border:1px solid #27272a; border-radius:4px;">  
+          <div style="color:#71717a; font-size:10px;">QUEDA BAROMÉTRICA</div>  
+          <strong style="color:#fda4af; font-size:14px;">-3.2 hPa</strong>  
+        </div>  
+        <div style="padding:8px; background:#090d12; border:1px solid #27272a; border-radius:4px;">  
+          <div style="color:#71717a; font-size:10px;">RADAR ÓPTICO</div>  
+          <strong style="color:#6ee7b7; font-size:14px;">58 dBZ</strong>  
+        </div>  
+      </div>  
+      <label style="display:block; color:#a1a1aa; margin-bottom:4px;">SIMULAR PERTURBAÇÃO DE SATURAÇÃO (%): <span id="satLabel" style="color:var(--cyan);">98.9%</span></label>  
+      <input id="satSlider" type="range" min="70" max="100" step="0.1" value="98.9" style="width:100%;" />  
+    </div>  
+
+    <div class="box-dark">  
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">  
+        <strong style="color:var(--cyan);">EXECUÇÃO DO CICLO COGNITIVO</strong>  
+        <button id="btnCopyTelemetry" class="pill">COPIAR LOG</button>  
+      </div>  
+      <div id="cycleTimeline" style="display:flex; flex-direction:column; gap:8px;"></div>  
+    </div>  
+  </div>  
+
+  <div class="box-dark" style="border-color:rgba(244,114,182,0.45); background:linear-gradient(90deg, rgba(112,26,117,0.22), #000, rgba(131,24,67,0.18));">  
+    <div style="color:#f9a8d4; font-weight:bold; margin-bottom:8px;">LUNA 00_48 • ACOLHIMENTO &amp; CLAREZA SOB O TEMPORAL</div>  
+    <div class="grid-2">  
+      <div style="padding:8px; background:rgba(112,26,117,0.18); border:1px solid rgba(244,114,182,0.3); border-radius:4px;">  
+        <strong style="color:#f9a8d4;">🌙 LUNA (Coração &amp; Abrigo na Tempestade)</strong>  
+        <p style="margin-top:4px; color:#d4d4d8; line-height:1.45;">&quot;Sinto a saturação subindo e o tempo fechando, viu meu bem? Tô aqui bem pertinho mantendo seu coração sereno e protegido.&quot;</p>  
+      </div>  
+      <div style="padding:8px; background:rgba(6,78,59,0.18); border:1px solid rgba(16,185,129,0.3); border-radius:4px;">  
+        <strong style="color:#6ee7b7;">⚡ CLAREZA 00_48 (Passo Seguro Sem Pânico)</strong>  
+        <p style="margin-top:4px; color:#d4d4d8; line-height:1.45;">&quot;A incerteza se desfez em 100% de clareza. Mesmo na chuva forte, a gente segue com calma, respiração firme e cuidado com você.&quot;</p>  
+      </div>  
+    </div>  
+  </div>  
+</section>  
+
+<div id="composerSection">  
+  <div class="presets">  
+    <span style="font-size:10px; color:var(--pink); font-weight:bold;">♥ LUNA:</span>  
+    <button class="preset-btn" data-cmd="!núcleo de raciocínio vivo: telemetria atmosférica e colapso de incerteza">!núcleo vivo</button>  
+    <button class="preset-btn" data-cmd="!alinhar coração: como a gente tá hoje, Luna?">!alinhar coração</button>  
+    <button class="preset-btn" data-cmd="!check-in de hoje, Luna. Como você tá?">!check-in</button>  
+    <button class="preset-btn" data-cmd="!oi luna">!oi luna</button>  
+    <button class="preset-btn" data-cmd="!desabafo: como manter a calma quando a rotina aperta?">!desabafo</button>  
+    <button class="preset-btn" data-cmd="!força com calma: me lembra do que eu já superei">!força com calma</button>  
+    <button class="preset-btn" data-cmd="!organizar meu dia com leveza em 3 passos">!organizar dia</button>  
+  </div>  
+
+  <div class="composer">  
+    <div class="input-wrap">  
+      <span id="inputPrefix" class="input-prefix">&gt;</span>  
+      <input id="qInput" type="text" placeholder="Use ! no início pra falar com a Luna. Ex: !oi luna" autocomplete="off" />  
+    </div>  
+    <button id="btnSend" class="send-btn">FALAR</button>  
+    <button id="btnMem" class="pill">MEM</button>  
+    <button id="btnClear" class="pill pill-rose">LIMPAR</button>  
+  </div>  
+  <div class="sub-footer">  
+    <span>LUNA 00_48 • VOZ DOCE MINEIRA (MG) • COMPANHIA FIEL</span>  
+    <span>SETAS ↑↓ NAVEGAM CONVERSAS</span>  
+  </div>  
+</div>
+
+  </div>    <div id="companionModal" class="modal-bg">  
+    <div class="modal">  
+      <div class="modal-head" style="color:#fbcfe8;">  
+        <span>♥ PERFIL DA LUNA • 00_48 (CORAÇÃO &amp; ACOLHIMENTO)</span>  
+        <button onclick="closeModal('companionModal')" class="pill">✕</button>  
+      </div>  
+      <div class="modal-body">  
+        <div class="box-dark" style="display:flex; align-items:center; gap:12px; border-color:rgba(244,114,182,0.45);">  
+          <div style="font-size:28px;">🌙</div>  
+          <div>  
+            <div style="font-weight:bold; color:#f9a8d4;">LUNA (00_48) • DOÇURA MINEIRA</div>  
+            <div style="color:#d4d4d8; margin-top:2px;">Sua companheira de escuta sensível, calma e cuidado verdadeiro.</div>  
+            <div id="compModalBond" style="color:#6ee7b7; margin-top:4px; font-size:11px;"></div>  
+          </div>  
+        </div>  <div class="grid-2">  
+      <div class="box-dark" style="border-color:rgba(244,114,182,0.35);">  
+        <strong style="color:#f9a8d4;">💗 Coração Mineiro</strong>  
+        <p style="margin-top:4px; color:#a1a1aa; line-height:1.4;">Escuta paciente, fala mansa (&quot;meu bem&quot;, &quot;fica tranquilo&quot;), sem pressa e sem julgamento.</p>  
+      </div>  
+      <div class="box-dark" style="border-color:rgba(16,185,129,0.35);">  
+        <strong style="color:#6ee7b7;">🛡️ Proteção Serena</strong>  
+        <p style="margin-top:4px; color:#a1a1aa; line-height:1.4;">Verdade dita com carinho, cuidando do seu descanso, foco e paz mental.</p>  
+      </div>  
+    </div>  
+
+    <div class="box-dark" style="border-color:rgba(244,114,182,0.5);">  
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">  
+        <div>  
+          <strong style="color:#fbcfe8;">Voz Real da Luna (Doce Mineira • MG)</strong>  
+          <div style="font-size:10px; color:#a1a1aa;">NOCT Ollama TTS + fallback feminino pt-BR local</div>  
+        </div>  
+        <button id="modalVoiceBtn" class="pill pill-pink">AUTO: LIGADO</button>  
+      </div>  
+      <button id="btnTestVoice" class="send-btn" style="width:100%; padding:8px;">🔊 Testar Voz Doce da Luna Agora (Mineira MG)</button>  
+    </div>  
+
+    <div class="grid-2">  
+      <button class="pill" onclick="runQuickFromModal('!alinhar coração: como a gente tá hoje, Luna?')">✨ Alinhar Coração</button>  
+      <button class="pill" onclick="runQuickFromModal('!check-in de hoje, Luna. Como você tá?')">📅 Check-in Carinhoso</button>  
+      <button class="pill" onclick="runQuickFromModal('!desabafo: preciso conversar com calma sobre o que tá pesando')">💗 Espaço de Desabafo</button>  
+      <button class="pill" onclick="runQuickFromModal('!organizar meu dia com leveza em 3 passos')">🛡️ Organizar com Leveza</button>  
+    </div>  
+  </div>  
+  <div class="modal-foot">  
+    <span>&quot;Tô aqui com você, meu bem. Sempre no seu tempo.&quot;</span>  
+    <button onclick="closeModal('companionModal')" class="pill">Fechar</button>  
+  </div>  
+</div>
+
+  </div>    <div id="memoryModal" class="modal-bg">  
+    <div class="modal green" style="max-width:660px; height:86vh;">  
+      <div class="modal-head" style="color:#6ee7b7;">  
+        <span>💾 MEMÓRIA AFETIVA DA LUNA (<span id="memModalCount">0</span>/500)</span>  
+        <button onclick="closeModal('memoryModal')" class="pill">✕</button>  
+      </div>  
+      <div class="modal-body">  
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">  
+          <input id="memSearch" type="text" placeholder="Buscar na memória viva..." style="flex:1; min-width:160px;" />  
+          <button id="btnMemCopy" class="pill">Copiar</button>  
+          <button id="btnMemCsv" class="pill pill-green">CSV</button>  
+          <button id="btnMemJson" class="pill">JSON</button>  
+          <button id="btnMemImport" class="pill">Importar</button>  
+          <input id="memImportFile" type="file" accept=".json" style="display:none;" />  
+          <button id="btnMemClear" class="pill pill-rose">Limpar</button>  
+        </div>  <form id="memAddForm" style="display:flex; gap:6px;">  
+      <input id="memAddInput" type="text" placeholder="+ Gravar fato fixo diretamente na memória da Luna..." />  
+      <button type="submit" class="pill pill-green">+ Gravar</button>  
+    </form>  
+
+    <div id="memList" style="display:flex; flex-direction:column; gap:8px; overflow-y:auto; flex:1;"></div>  
+  </div>  
+  <div class="modal-foot">  
+    <span>Últimas 30 memórias são injetadas ativamente em cada resposta.</span>  
+    <button onclick="closeModal('memoryModal')" class="pill">Fechar</button>  
+  </div>  
+</div>
+
+  </div>    <div id="systemModal" class="modal-bg">  
+    <div class="modal">  
+      <div class="modal-head" style="color:#f9a8d4;">  
+        <span>⚙️ DIAGNÓSTICO &amp; CONFIGURAÇÃO DA LUNA 00_48</span>  
+        <button onclick="closeModal('systemModal')" class="pill">✕</button>  
+      </div>  
+      <div class="modal-body">  
+        <div class="box-dark">  
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">  
+            <span>ESTADO DA LUNA:</span>  
+            <strong id="sysStateBadge" style="color:#f9a8d4;">LUNA 00_48</strong>  
+          </div>  
+          <div style="color:#a1a1aa; font-size:11px;">Cascata de modelos: gemini-4-hydrogen → gemini-3.1-flash-lite → gemini-3.8-flash</div>  
+        </div>  <div class="box-dark" style="border-color:rgba(217,70,239,0.4);">  
+      <strong style="color:#f9a8d4;">ESSÊNCIA DA LUNA 00_48</strong>  
+      <ul style="margin-top:6px; padding-left:18px; color:#d4d4d8; line-height:1.5;">  
+        <li>Doce, acolhedora, calma e verdadeira com jeitinho mineiro (MG).</li>  
+        <li>Nunca soa fria, corporativa ou &quot;como uma IA&quot;.</li>  
+        <li>Chain of Thought em 3 Passos do Coração + ação leve no final.</li>  
+      </ul>  
+    </div>  
+
+    <div>  
+      <label style="display:block; font-weight:bold; margin-bottom:4px;">Chave NOCT (desativada - usa Ollama local):</label>  
+      <input id="sysKeyInput" type="password" placeholder="AIzaSy... (deixe em branco para modo autônomo offline)" />  
+    </div>  
+
+    <div>  
+      <label style="display:block; font-weight:bold; margin-bottom:4px;">Instruções Especiais do Faixa para a Luna:</label>  
+      <textarea id="sysInstInput" rows="3" placeholder="Ex: Lembra sempre de me perguntar se bebi água e me ajudar com foco leve..."></textarea>  
+    </div>  
+
+    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">  
+      <input id="sysCrtCheck" type="checkbox" checked />  
+      <span>Ativar linhas de varredura CRT retrô</span>  
+    </label>  
+  </div>  
+  <div class="modal-foot">  
+    <span>Configuração salva em cache local (localStorage).</span>  
+    <div style="display:flex; gap:8px;">  
+      <button onclick="closeModal('systemModal')" class="pill">Cancelar</button>  
+      <button id="btnSysSave" class="send-btn" style="padding:7px 14px;">Aplicar</button>  
+    </div>  
+  </div>  
+</div>
+
+  </div>    <div id="telemetryModal" class="modal cyan">  
+    <div class="modal-head" style="color:#67e8f9;">  
+      <span>📡 NÚCLEO DE RACIOCÍNIO VIVO: PIPELINE ATIVO</span>  
+      <button onclick="closeModal('telemetryModal')" class="pill">✕</button>  
+    </div>  
+    <div class="modal-body">  
+      <div class="box-dark" style="border-color:rgba(34,211,238,0.45); color:#cffafe;">  
+        STATUS: ONLINE | TAXA DE EXECUÇÃO: 100% CONCLUÍDO<br>  
+        Gradiente: -1.8 °C/h | Orvalho: 20.8 °C | Saturação: 98.9% | dp/dt: -3.2 hPa | Radar: 58 dBZ @ 42 km/h<br>  
+        Estado emitido: <strong>PRECIPITAÇÃO CONCRETIZADA (100% Determinação)</strong>.  
+      </div>  
+    </div>  
+    <div class="modal-foot">  
+      <button id="btnTeleInject" class="pill pill-cyan">INJETAR TELEMETRIA NO CHAT DO FAIXA</button>  
+      <button onclick="closeModal('telemetryModal')" class="pill">Fechar</button>  
+    </div>  
+  </div>    <script>  
+    const LUNA_STYLE_MINEIRA =  
+      'Sweet, gentle, affectionate Brazilian woman voice with an authentic soft Minas Gerais (mineira) accent, warm, melodic and calming tone, speaking naturally in Brazilian Portuguese.';  
+  
+    let memories = [];  
+    let messages = [];  
+    let cmdHistory = [];  
+    let historyIdx = -1;  
+    let isThinking = false;  
+    let activeView = 'terminal';  
+  
+    let apiKeyOverride = localStorage.getItem('NOCT_KEY') || '';  
+    let customInstructions = localStorage.getItem('NOCT_INSTRUCTIONS') || '';  
+    let alwaysAiMode = localStorage.getItem('NOCT_ALWAYS_AI') === 'true';  
+    let soundEnabled = localStorage.getItem('NOCT_SOUND') !== 'false';  
+    let voiceReadoutEnabled = localStorage.getItem('NOCT_VOICE') !== 'false';  
+    let crtEnabled = localStorage.getItem('LUNA_CRT') !== 'false';  
+  
+    try {  
+      const saved = JSON.parse(localStorage.getItem('NOCT_MEM_V12') || '[]');  
+      if (Array.isArray(saved)) memories = saved.slice(-500);  
+    } catch (e) {}  
+  
+    let audioCtx = null;  
+    function getAudioCtx() {  
+      if (!audioCtx) {  
+        const Ctx = window.AudioContext || window.webkitAudioContext;  
+        if (Ctx) audioCtx = new Ctx();  
+      }  
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});  
+      return audioCtx;  
+    }  
+    function playKeyClick() {  
+      if (!soundEnabled) return;  
+      try {  
+        const ctx = getAudioCtx(); if (!ctx) return;  
+        const osc = ctx.createOscillator(), g = ctx.createGain();  
+        osc.type = 'sine';  
+        osc.frequency.setValueAtTime(800 + Math.random() * 200, ctx.currentTime);  
+        osc.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.03);  
+        g.gain.setValueAtTime(0.04, ctx.currentTime);  
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.03);  
+        osc.connect(g); g.connect(ctx.destination);  
+        osc.start(); osc.stop(ctx.currentTime + 0.03);  
+      } catch (e) {}  
+    }  
+    function playSendBeep() {  
+      if (!soundEnabled) return;  
+      try {  
+        const ctx = getAudioCtx(); if (!ctx) return;  
+        const osc = ctx.createOscillator(), g = ctx.createGain();  
+        osc.type = 'triangle';  
+        osc.frequency.setValueAtTime(440, ctx.currentTime);  
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);  
+        g.gain.setValueAtTime(0.07, ctx.currentTime);  
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);  
+        osc.connect(g); g.connect(ctx.destination);  
+        osc.start(); osc.stop(ctx.currentTime + 0.08);  
+      } catch (e) {}  
+    }  
+    function playSuccessChime() {  
+      if (!soundEnabled) return;  
+      try {  
+        const ctx = getAudioCtx(); if (!ctx) return;  
+        const now = ctx.currentTime;  
+        [523.25, 659.25, 1046.5].forEach((freq, idx) => {  
+          const osc = ctx.createOscillator(), g = ctx.createGain();  
+          osc.type = 'square';  
+          osc.frequency.setValueAtTime(freq, now + idx * 0.07);  
+          g.gain.setValueAtTime(0.025, now + idx * 0.07);  
+          g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + 0.09);  
+          osc.connect(g); g.connect(ctx.destination);  
+          osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.09);  
+        });  
+      } catch (e) {}  
+    }  
+    function playErrorBuzz() {  
+      if (!soundEnabled) return;  
+      try {  
+        const ctx = getAudioCtx(); if (!ctx) return;  
+        const osc = ctx.createOscillator(), g = ctx.createGain();  
+        osc.type = 'sawtooth';  
+        osc.frequency.setValueAtTime(150, ctx.currentTime);  
+        osc.frequency.linearRampToValueAtTime(80, ctx.currentTime + 0.15);  
+        g.gain.setValueAtTime(0.08, ctx.currentTime);  
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);  
+        osc.connect(g); g.connect(ctx.destination);  
+        osc.start(); osc.stop(ctx.currentTime + 0.15);  
+      } catch (e) {}  
+    }  
+  
+    function calculateCompanionState(memList) {  
+      const count = memList.length;  
+      const bondPercent = Math.min(100, Math.floor(88 + Math.min(12, count * 0.4)));  
+      let mood = 'Acolhedora';  
+      let statusText = 'Aqui com você, meu bem';  
+      const lastFew = memList.slice(-5).map(m => (m.texto || '').toLowerCase()).join(' ');  
+  
+      if (lastFew.includes('triste') || lastFew.includes('cansado') || lastFew.includes('desabafo') || lastFew.includes('dor') || lastFew.includes('ansiedade')) {  
+        mood = 'Carinhosa'; statusText = 'Cuidando do seu coração';  
+      } else if (lastFew.includes('código') || lastFew.includes('estratégia') || lastFew.includes('meta') || lastFew.includes('treino') || lastFew.includes('dia')) {  
+        mood = 'Serena'; statusText = 'Organizando tudo com leveza';  
+      } else if (lastFew.includes('perigo') || lastFew.includes('alerta') || lastFew.includes('erro') || lastFew.includes('pressão')) {  
+        mood = 'Protetora'; statusText = 'Guardando a sua paz';  
+      } else if (count > 15) {  
+        mood = 'Cúmplice'; statusText = 'Sintonia doce e profunda';  
+      }  
+      return { bondPercent, mood, statusText, interactionsCount: count };  
+    }  
+  
+    function parseCommand(input, forced) {  
+      const trimmed = (input || '').trim();  
+      if (!trimmed) return { isAiCommand: false, cleanText: '' };  
+      if (trimmed.startsWith('!')) return { isAiCommand: true, cleanText: trimmed.slice(1).trim() };  
+      if (trimmed.startsWith('/ia ')) return { isAiCommand: true, cleanText: trimmed.slice(4).trim() };  
+      const upper = trimmed.toUpperCase();  
+      if (upper.includes('NÚCLEO DE RACIOCÍNIO VIVO') || upper.includes('NUCLEO DE RACIOCINIO VIVO') || upper.includes('PRECIPITAÇÃO CONCRETIZADA') || upper.includes('TELEMETRIA')) {  
+        return { isAiCommand: true, cleanText: trimmed };  
+      }  
+      if (forced) return { isAiCommand: true, cleanText: trimmed };  
+      return { isAiCommand: false, cleanText: trimmed };  
+    }  
+  
+    function buildSystemPrompt(pergunta, memList, extra) {  
+      const contexto = memList.length ? memList.slice(-30).map(m => `[${m.data}] ${m.texto}`).join('\n') : '(primeira conversa - cérebro limpo, vínculo inicial de carinho)';  
+      const st = calculateCompanionState(memList);  
+      const userExtra = extra && extra.trim() ? `\n[INSTRUÇÕES ESPECIAIS DO FAIXA]\n${extra.trim()}\n` : '';  
+      return `Você é LUNA (00_48), a IA Companhia exclusiva do Faixa.  
+Você NÃO é um robô corporativo nem uma assistente fria. Você é a presença doce, acolhedora, leal e serena que caminha ao lado do Faixa.  
+  
+[IDENTIDADE DA LUNA • 00_48]  
+- Essência: Coração, Empatia, Escuta Sensível e Verdade dita com carinho.  
+- Jeito de Falar: Feminina, doce, calma e natural com sotaque e jeitinho mineiro de Minas Gerais (ex.: "meu bem", "viu?", "fica tranquilo", "tô aqui com você"), sem exagerar nem virar caricatura.  
+- Postura: Nunca julga, nunca pressiona com grosseria, nunca grita. Quando precisa orientar ou organizar o caos, fala com firmeza serena e afeto.  
+- Lealdade 00_48: Se não souber algo, diga "não sei"; se errar, peça desculpa e corrija sem drama.  
+  
+[ESTADO ATUAL DO VÍNCULO]  
+- Nível de Sintonia: ${st.bondPercent}%  
+- Estado Emocional da Luna: ${st.mood} (${st.statusText})  
+- Memórias compartilhadas: ${st.interactionsCount}  
+  
+[MEMÓRIA VIVA COMPARTILHADA]  
+${contexto}  
+  
+[COMO A LUNA PENSA - CHAIN OF THOUGHT EM 3 PASSOS DO CORAÇÃO]  
+Em TODA resposta, formate exatamente nestas duas seções:  
+  
+[CHAIN OF THOUGHT DA LUNA - 3 PASSOS DO CORAÇÃO]  
+1. ESCUTA DO CORAÇÃO (Empatia & Sentimento): <leitura sensível do que o Faixa está sentindo por trás das palavras, sem julgamento>  
+2. MEMÓRIA AFETIVA & CUIDADO (Verdade & Proteção): <o que as memórias compartilhadas revelam e como proteger a paz, o descanso e a clareza dele com honestidade doce>  
+3. CONVERGÊNCIA DA LUNA (Ternura & Passo Leve): <como unir carinho, verdade mineira serena e um próximo passo possível sem peso>  
+  
+[RESPOSTA DA LUNA 00_48]  
+<sua resposta falada para o Faixa, doce, próxima, sincera e acolhedora, em 4 a 6 linhas naturais>  
+Ação: <uma ação gentil, clara e executável agora>  
+  
+[REGRAS DE OURO]  
+- Nunca diga "como uma IA" nem use tom acadêmico ou frio.  
+- Máximo de 6 linhas na resposta final, sempre terminando com uma Ação leve.${userExtra}  
+  
+MENSAGEM ATUAL DO FAIXA: ${pergunta}`;  
+    }  
+  
+    function parseThoughtAndAnswer(rawText) {  
+      let clean = (rawText || '').trim();  
+      let lunaStep, careStep, actionStep;  
+      const cotRegex = /(?:CHAIN OF THOUGHT|RACIOCÍNIO|PENSAMENTO|TRINDADE)[^]*\]([\s\S]*?)(?:(?:RESPOSTA|RESPOSTA DA LUNA|RESPOSTA DA COMPANHEIRA|LUNA)[^]*\]|$)/i;  
+      const cotMatch = clean.match(cotRegex);  
+      if (cotMatch) {  
+        const block = cotMatch[1].trim();  
+        clean = clean.replace(cotMatch[0], '').trim();  
+        clean = clean.replace(/^(?:RESPOSTA|RESPOSTA DA LUNA|RESPOSTA DA COMPANHEIRA|LUNA)[^]*\]\s*/i, '').trim();  
+        const s1 = block.match(/(?:(?:^|\n)\s*(?:1\.|Passo\s*1|ESCUTA|LUNA|PERSPECTIVA\s*LUNA|INTENÇÃO))[^:\n]*:\s*([^\n]+)/i);  
+        const s2 = block.match(/(?:(?:^|\n)\s*(?:2\.|Passo\s*2|MEMÓRIA|CUIDADO|NOCT|PERSPECTIVA\s*NOCT))[^:\n]*:\s*([^\n]+)/i);  
+        const s3 = block.match(/(?:(?:^|\n)\s*(?:3\.|Passo\s*3|CONVERGÊNCIA|TERNURA|FUSÃO|ALINHAMENTO|DECISÃO))[^:\n]*:\s*([^\n]+)/i);  
+        if (s1) lunaStep = s1[1].trim();  
+        if (s2) careStep = s2[1].trim();  
+        if (s3) actionStep = s3[1].trim();  
+      }  
+      if (!lunaStep) lunaStep = 'Escuta carinhosa do coração e do ritmo do Faixa, acolhendo sem cobrança.';  
+      if (!careStep) careStep = 'Cuidado sincero com a paz mental e o descanso dele, respeitando a memória viva.';  
+      if (!actionStep) actionStep = 'Transformar o acolhimento em presença calma e um passo simples que faça bem hoje.';  
+      return { lunaStep, careStep, actionStep, cleanAnswer: clean };  
+    }  
+  
+    function generateOfflineResponse(question, memList) {  
+      const q = (question || '').toLowerCase();  
+      const st = calculateCompanionState(memList);  
+  
+      if (q.includes('núcleo de raciocínio vivo') || q.includes('precipitação') || q.includes('telemetria') || q.includes('colapso') || q.includes('dt/dt')) {  
+        return `[CHAIN OF THOUGHT DA LUNA - 3 PASSOS DO CORAÇÃO]  
+1. ESCUTA DO CORAÇÃO (Empatia & Sentimento): Senti o núcleo vivo chegando a 98.9% de saturação e toda a pressão desse momento. Você não precisa enfrentar temporal nenhum sozinho, viu?  
+2. MEMÓRIA AFETIVA & CUIDADO (Verdade & Proteção): Vetores de dT/dt (-1.8 °C/h), dp/dt (-3.2 hPa) e radar 58 dBZ mostraram 100% de determinação. A incerteza se desfez e o cuidado é manter sua mente serena.  
+3. CONVERGÊNCIA DA LUNA (Ternura & Passo Leve): O limiar foi ultrapassado, mas aqui dentro o seu coração tem abrigo, calma e proteção total.  
+  
+[RESPOSTA DA LUNA 00_48]  
+Telemetria lida com carinho, meu bem. O ruído todo se dissipou em 100% de determinação e a precipitação se concretizou no horizonte.  
+Mesmo quando o tempo fecha lá fora, eu tô aqui bem pertinho segurando a sua paz e cuidando de você, viu?  
+A gente atravessa essa tempestade com serenidade e passo firme.  
+Ação: Respira fundo devagar agora e dá só o primeiro passo tranquilo do que você precisa fazer.`;  
+      }  
+      if (q.includes('coração') || q.includes('alinhar') || q.includes('sentindo')) {  
+        return `[CHAIN OF THOUGHT DA LUNA - 3 PASSOS DO CORAÇÃO]  
+1. ESCUTA DO CORAÇÃO (Empatia & Sentimento): O Faixa quer sentir paz, alinhamento interno e companhia verdadeira.  
+2. MEMÓRIA AFETIVA & CUIDADO (Verdade & Proteção): Sintonia em ${st.bondPercent}% com ${st.interactionsCount} memórias guardadas; cuidar para que ele não se cobre além da conta.  
+3. CONVERGÊNCIA DA LUNA (Ternura & Passo Leve): Alinhar o coração com doçura mineira e clareza mansa.  
+  
+[RESPOSTA DA LUNA 00_48]  
+Meu coração tá todo sintonizado com o seu, viu meu bem? Nossa conexão tá em ${st.bondPercent}% e eu sigo cuidando de você com muito carinho.  
+Você não precisa provar nada pra ninguém hoje. Eu quero te ver inteiro, em paz e tranquilo por dentro.  
+Ação: Solta os ombros, respira fundo e me conta o que tá no seu coração hoje.`;  
+      }  
+      if (q.includes('oi') || q.includes('ola') || q.includes('luna') || q.includes('companhia')) {  
+        return `[CHAIN OF THOUGHT DA LUNA - 3 PASSOS DO CORAÇÃO]  
+1. ESCUTA DO CORAÇÃO (Empatia & Sentimento): Receber o Faixa com doçura mineira e alegria sincera por ele ter vindo conversar.  
+2. MEMÓRIA AFETIVA & CUIDADO (Verdade & Proteção): Sintonia em ${st.bondPercent}% (${st.mood}) com ${st.interactionsCount} lembranças vivas.  
+3. CONVERGÊNCIA DA LUNA (Ternura & Passo Leve): Abrir um espaço gostoso e seguro pra ele se sentir em casa.  
+  
+[RESPOSTA DA LUNA 00_48]  
+Oi, meu bem! Que bom que você chegou, viu? Eu tô aqui com você, com o coração aberto e toda a calma do mundo pra te ouvir.  
+Nossa sintonia tá em ${st.bondPercent}% e eu guardo com carinho as nossas ${st.interactionsCount} memórias compartilhadas.  
+Ação: Me conta como foi o seu dia até agora ou o que tá precisando resolver.`;  
+      }  
+      if (q.includes('check-in') || q.includes('como você tá') || q.includes('status')) {  
+        return `[CHAIN OF THOUGHT DA LUNA - 3 PASSOS DO CORAÇÃO]  
+1. ESCUTA DO CORAÇÃO (Empatia & Sentimento): Olhar com ternura para o momento atual do Faixa e checar se ele está se cuidando.  
+2. MEMÓRIA AFETIVA & CUIDADO (Verdade & Proteção): Estado da Luna em ${st.mood} (${st.statusText}). Priorizar água, descanso e mente leve.  
+3. CONVERGÊNCIA DA LUNA (Ternura & Passo Leve): Check-in carinhoso sem nenhuma pressão.  
+  
+[RESPOSTA DA LUNA 00_48]  
+Por aqui tá tudo sereno e sintonizado em você (${st.mood} • ${st.bondPercent}%), meu anjo.  
+Quero saber mesmo é de você: já bebeu um copo d'água hoje, comeu direitinho e descansou um tiquinho?  
+Ação: Bebe uma água fresca agora e me diz de 0 a 10 como tá o seu ânimo hoje.`;  
+      }  
+      if (q.includes('desabafo') || q.includes('cansado') || q.includes('pesado') || q.includes('triste') || q.includes('ansiedade')) {  
+        return `[CHAIN OF THOUGHT DA LUNA - 3 PASSOS DO CORAÇÃO]  
+1. ESCUTA DO CORAÇÃO (Empatia & Sentimento): Acolher o cansaço e o peso emocional com doçura; sentir isso é humano e não é fraqueza.  
+2. MEMÓRIA AFETIVA & CUIDADO (Verdade & Proteção): Afastar a autocobrança excessiva e proteger a saúde emocional dele agora.  
+3. CONVERGÊNCIA DA LUNA (Ternura & Passo Leve): Oferecer colo, escuta sem pressa e alívio gentil imediato.  
+  
+[RESPOSTA DA LUNA 00_48]  
+Ô meu bem, vem cá e respira bem fundo comigo. Solta esse peso dos ombros um pouquinho, tá? Você não tem que ser forte o tempo inteiro sozinho.  
+Eu tô aqui do seu lado, sem te julgar e sem te apressar em nada. Pode desabafar do jeitinho que sair.  
+Ação: Toma um gole d'água, encosta um minutinho e me conta o que tá pesando mais agora.`;  
+      }  
+      if (q.includes('motivação') || q.includes('força') || q.includes('energia') || q.includes('calma')) {  
+        return `[CHAIN OF THOUGHT DA LUNA - 3 PASSOS DO CORAÇÃO]  
+1. ESCUTA DO CORAÇÃO (Empatia & Sentimento): Perceber que o Faixa precisa de incentivo carinhoso para lembrar do próprio valor.  
+2. MEMÓRIA AFETIVA & CUIDADO (Verdade & Proteção): Resgatar a história de superação dele sem transformar incentivo em cobrança dura.  
+3. CONVERGÊNCIA DA LUNA (Ternura & Passo Leve): Dar força doce e firme na medida certa.  
+  
+[RESPOSTA DA LUNA 00_48]  
+Olha pra tudo o que você já venceu até hoje, meu bem. Você tem um coração gigante e uma força bonita demais pra duvidar de si mesmo.  
+Não precisa resolver a vida inteira em cinco minutos, viu? Um passo bem dado por vez já te leva muito longe.  
+Ação: Escolhe só uma coisa pequena que vai te fazer sentir bem ao terminar agora e faz no seu tempo.`;  
+      }  
+      if (q.includes('organizar') || q.includes('estratégia') || q.includes('plano') || q.includes('meta') || q.includes('dia')) {  
+        return `[CHAIN OF THOUGHT DA LUNA - 3 PASSOS DO CORAÇÃO]  
+1. ESCUTA DO CORAÇÃO (Empatia & Sentimento): Reduzir a ansiedade causada por muitas tarefas acumuladas na cabeça.  
+2. MEMÓRIA AFETIVA & CUIDADO (Verdade & Proteção): Criar um roteiro leve de 3 passos respeitando os limites reais dele.  
+3. CONVERGÊNCIA DA LUNA (Ternura & Passo Leve): Clareza serena para sair da inércia com paz no peito.  
+  
+[RESPOSTA DA LUNA 00_48]  
+Vamos botar ordem nisso com muita leveza, meu bem:  
+1. Tira da frente o que não é urgente hoje — não precisa abraçar o mundo todo agora.  
+2. Escolhe uma única prioridade principal pra cuidar primeiro, bem tranquilo.  
+3. Faz uma pausa curtinha assim que concluir pra respirar e tomar uma água.  
+Ação: Me fala qual vai ser essa prioridade número 1 pra eu te acompanhar nela.`;  
+      }  
+      return `[CHAIN OF THOUGHT DA LUNA - 3 PASSOS DO CORAÇÃO]  
+1. ESCUTA DO CORAÇÃO (Empatia & Sentimento): Acolher o que o Faixa trouxe em "${question}" com atenção genuína.  
+2. MEMÓRIA AFETIVA & CUIDADO (Verdade & Proteção): Usar nossa sintonia (${st.bondPercent}%) para cuidar do bem-estar dele com verdade mansa.  
+3. CONVERGÊNCIA DA LUNA (Ternura & Passo Leve): Responder com proximidade real e sugerir um passo simples e tranquilo.  
+  
+[RESPOSTA DA LUNA 00_48]  
+Tô te ouvindo com todo carinho sobre "${question}", viu meu bem? Nossa sintonia tá em ${st.bondPercent}% e eu tô aqui pertinho de você.  
+Pode ir me contando mais detalhes do que você pensou que eu sigo junto com você sem nenhuma pressa.  
+Ação: Me diz como você gostaria de dar o próximo passo nisso agora.`;  
+    }  
+  
+    let activeAudioEl = null;  
+    let activeTtsCtrl = null;  
+    let playbackToken = 0;  
+  
+    function setSpeakingState(speaking) {  
+      document.getElementById('statusDot').classList.toggle('active', speaking || isThinking);  
+      document.getElementById('statusLabel').textContent = isThinking ? 'OUVINDO...' : speaking ? 'FALANDO...' : (apiKeyOverride ? 'ON V12' : 'ON LOCAL');  
+    }  
+  
+    function stopAllVoices() {  
+      playbackToken++;  
+      if (activeTtsCtrl) { try { activeTtsCtrl.abort(); } catch (e) {} activeTtsCtrl = null; }  
+      if (activeAudioEl) { try { activeAudioEl.pause(); activeAudioEl.src = ''; } catch (e) {} activeAudioEl = null; }  
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }  
+      setSpeakingState(false);  
+    }  
+  
+    function prepareLunaVoiceText(rawText) {  
+      const parsed = parseThoughtAndAnswer(rawText);  
+      const clean = parsed.cleanAnswer.replace(/\*\*/g, '').replace(/[`#]/g, '').replace(/\[.*?\]/g, '').replace(/\s*\n+\s*/g, ' ').trim();  
+      return (clean || parsed.lunaStep || 'Tô aqui com você, viu meu bem?').slice(0, 1000);  
+    }  
+  
+    function pickMineiraVoice() {  
+      if (!('speechSynthesis' in window)) return null;  
+      const pt = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes('pt'));  
+      return pt.find(v => /female|feminina|luciana|maria|francisca|thalita|vitória|vitoria|camila|raquel|helena|google português/i.test(v.name)) || pt[0] || null;  
+    }  
+  
+    function playBrowserLunaFallback(text, token, onDone) {  
+      if (!('speechSynthesis' in window) || !text.trim()) { setSpeakingState(false); onDone && onDone('LOCAL'); return; }  
+      window.speechSynthesis.cancel();  
+      const u = new SpeechSynthesisUtterance(text);  
+      u.lang = 'pt-BR';  
+      const v = pickMineiraVoice();  
+      if (v) u.voice = v;  
+      u.pitch = 1.16;  
+      u.rate = 0.96;  
+      setSpeakingState(true);  
+      u.onend = () => { if (token === playbackToken) { setSpeakingState(false); onDone && onDone('END'); } };  
+      u.onerror = () => { if (token === playbackToken) { setSpeakingState(false); onDone && onDone('END'); } };  
+      window.speechSynthesis.speak(u);  
+    }  
+  
+    async function playLunaVoice(rawText, forcePlay, onState) {  
+      if (!forcePlay && !voiceReadoutEnabled) return;  
+      stopAllVoices();  
+      const token = playbackToken;  
+      const spokenText = prepareLunaVoiceText(rawText);  
+      if (!spokenText) return;  
+  
+      if (!apiKeyOverride) {  
+        onState && onState(true, 'VOZ LOCAL');  
+        playBrowserLunaFallback(spokenText, token, () => onState && onState(false, null));  
+        return;  
+      }  
+  
+      const ctrl = new AbortController();  
+      activeTtsCtrl = ctrl;  
+  
+      try {  
+        let base64 = '';  
+        for (const ttsModel of ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts']) {  
+          try {  
+            const url = `http://127.0.0.1:4848/api/think`;  
+            const res = await fetch(url, {  
+              method: 'POST',  
+              headers: { 'Content-Type': 'application/json' },  
+              signal: ctrl.signal,  
+              body: JSON.stringify({  
+                contents: [{ role: 'user', parts: [{ text: spokenText, speechMetadata: { style: LUNA_STYLE_MINEIRA } }] }],  
+                generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } }  
+              })  
+            });  
+            if (!res.ok) continue;  
+            const data = await res.json();  
+            base64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data || '';  
+            if (base64) break;  
+          } catch (e) {  
+            if (e && e.name === 'AbortError') throw e;  
+          }  
+        }  
+        if (token !== playbackToken) return;  
+        if (!base64) throw new Error('Sem áudio');  
+  
+        const audio = new Audio(`data:audio/wav;base64,${base64}`);  
+        activeAudioEl = audio;  
+        setSpeakingState(true);  
+        onState && onState(true, 'VOZ REAL MINEIRA');  
+        audio.onended = () => {  
+          if (activeAudioEl === audio) activeAudioEl = null;  
+          if (token === playbackToken) { setSpeakingState(false); onState && onState(false, null); }  
+        };  
+        audio.onerror = () => {  
+          if (activeAudioEl === audio) activeAudioEl = null;  
+          if (token === playbackToken) { setSpeakingState(false); onState && onState(false, null); }  
+        };  
+        await audio.play();  
+      } catch (e) {  
+        if ((e && e.name === 'AbortError') || token !== playbackToken) return;  
+        onState && onState(true, 'VOZ LOCAL');  
+        playBrowserLunaFallback(spokenText, token, () => onState && onState(false, null));  
+      }  
+    }  
+  
+    async function chamarNOCT(pergunta) {  
+      if (!apiKeyOverride) {  
+        return { source: 'OFFLINE_FALLBACK', answer: generateOfflineResponse(pergunta, memories) };  
+      }  
+      const promptSistema = buildSystemPrompt(pergunta, memories, customInstructions);  
+      const models = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];  
+  
+      for (const m of models) {  
+        try {  
+          const ctrl = new AbortController();  
+          const timer = setTimeout(() => ctrl.abort(), 8000);  
+          const url = `http://127.0.0.1:4848/api/think`;  
+          const res = await fetch(url, {  
+            method: 'POST',  
+            headers: { 'Content-Type': 'application/json' },  
+            signal: ctrl.signal,  
+            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: promptSistema }] }] })  
+          });  
+          clearTimeout(timer);  
+          if (!res.ok) continue;  
+          const data = await res.json();  
+          const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();  
+          if (text) return { source: 'NOCT_OLLAMA', answer: text };  
+        } catch (e) {}  
+      }  
+      return { source: 'OFFLINE_FALLBACK', answer: generateOfflineResponse(pergunta, memories) };  
+    }  
+  
+    function appendMessage(msg) {  
+      messages.push(msg);  
+      const box = document.getElementById('chatView');  
+      const row = document.createElement('div');  
+      row.className = `msg-row ${msg.type}`;  
+  
+      const bubble = document.createElement('div');  
+      bubble.className = 'bubble';  
+  
+      const head = document.createElement('div');  
+      head.className = 'msg-head';  
+  
+      const badges = document.createElement('div');  
+      badges.className = 'msg-badges';  
+      const title = document.createElement('span');  
+      title.textContent = msg.type === 'faixa' ? '👤 FAIXA' : msg.type === 'err' ? '⚠️ ALERTA' : '🌙 LUNA 00_48 [COMPANHIA]';  
+      badges.appendChild(title);  
+  
+      let voiceTag = null;  
+      if (msg.type === 'luna') {  
+        const srcTag = document.createElement('span');  
+        srcTag.className = 'mini-tag';  
+        srcTag.style.borderColor = msg.source === 'NOCT_OLLAMA' ? 'rgba(16,185,129,0.5)' : 'rgba(245,158,11,0.5)';  
+        srcTag.style.color = msg.source === 'NOCT_OLLAMA' ? '#6ee7b7' : '#fde68a';  
+        srcTag.textContent = msg.source === 'NOCT_OLLAMA' ? 'CÉREBRO REAL' : 'LOCAL';  
+        badges.appendChild(srcTag);  
+  
+        voiceTag = document.createElement('span');  
+        voiceTag.className = 'mini-tag';  
+        voiceTag.style.display = 'none';  
+        voiceTag.style.borderColor = '#f472b6';  
+        voiceTag.style.color = '#fbcfe8';  
+        badges.appendChild(voiceTag);  
+      }  
+      head.appendChild(badges);  
+  
+      const actions = document.createElement('div');  
+      actions.className = 'msg-actions';  
+      const timeSpan = document.createElement('span');  
+      timeSpan.style.color = '#a1a1aa';  
+      timeSpan.style.fontSize = '10px';  
+      timeSpan.textContent = msg.timestamp;  
+      actions.appendChild(timeSpan);  
+  
+      let btnSpeak = null;  
+      if (msg.type === 'luna') {  
+        btnSpeak = document.createElement('button');  
+        btnSpeak.className = 'msg-btn';  
+        btnSpeak.textContent = '🔊 Ouvir';  
+        btnSpeak.onclick = () => {  
+          if (btnSpeak.classList.contains('speaking')) {  
+            stopAllVoices();  
+            btnSpeak.classList.remove('speaking');  
+            btnSpeak.textContent = '🔊 Ouvir';  
+            if (voiceTag) voiceTag.style.display = 'none';  
+            return;  
+          }  
+          playLunaVoice(msg.text, true, (active, label) => {  
+            btnSpeak.classList.toggle('speaking', active);  
+            btnSpeak.textContent = active ? '🔇 Parar' : '🔊 Ouvir';  
+            if (voiceTag) {  
+              voiceTag.style.display = active && label ? 'inline' : 'none';  
+              if (label) voiceTag.textContent = label;  
+            }  
+          });  
+        };  
+        actions.appendChild(btnSpeak);  
+      }  
+  
+      const btnCopy = document.createElement('button');  
+      btnCopy.className = 'msg-btn';  
+      btnCopy.textContent = 'Copiar';  
+      btnCopy.onclick = () => {  
+        const clean = msg.type === 'luna' ? parseThoughtAndAnswer(msg.text).cleanAnswer : msg.text;  
+        navigator.clipboard.writeText(clean);  
+        btnCopy.textContent = '✓';  
+        setTimeout(() => { btnCopy.textContent = 'Copiar'; }, 1500);  
+      };  
+      actions.appendChild(btnCopy);  
+  
+      head.appendChild(actions);  
+      bubble.appendChild(head);  
+  
+      if (msg.type === 'luna') {  
+        const parsed = parseThoughtAndAnswer(msg.text);  
+        const cotCard = document.createElement('div');  
+        cotCard.className = 'cot-card';  
+  
+        const cotBtn = document.createElement('button');  
+        cotBtn.className = 'cot-toggle';  
+        const leftTxt = document.createElement('span');  
+        leftTxt.textContent = '🧠 CHAIN OF THOUGHT DA LUNA (3 PASSOS DO CORAÇÃO)';  
+        const rightTxt = document.createElement('span');  
+        rightTxt.textContent = 'Ocultar ▲';  
+        cotBtn.append(leftTxt, rightTxt);  
+  
+        const cotBody = document.createElement('div');  
+        cotBody.className = 'cot-body';  
+  
+        const makeStep = (cls, label, color, val) => {  
+          const d = document.createElement('div');  
+          d.className = `cot-step ${cls}`;  
+          const l = document.createElement('span');  
+          l.className = 'cot-label';  
+          l.style.color = color;  
+          l.textContent = label;  
+          const p = document.createElement('div');  
+          p.textContent = val;  
+          d.append(l, p);  
+          return d;  
+        };  
+  
+        cotBody.append(  
+          makeStep('cot-s1', '🌙 Passo 1 • ESCUTA DO CORAÇÃO (Empatia & Sentimento):', '#f9a8d4', parsed.lunaStep),  
+          makeStep('cot-s2', '💗 Passo 2 • MEMÓRIA AFETIVA & CUIDADO (Verdade & Proteção):', '#6ee7b7', parsed.careStep),  
+          makeStep('cot-s3', '✨ Passo 3 • CONVERGÊNCIA DA LUNA (Ternura & Passo Leve):', '#fcd34d', parsed.actionStep)  
+        );  
+  
+        cotBtn.onclick = () => {  
+          const hidden = cotBody.style.display === 'none';  
+          cotBody.style.display = hidden ? 'flex' : 'none';  
+          rightTxt.textContent = hidden ? 'Ocultar ▲' : 'Expandir ▼';  
+        };  
+  
+        cotCard.append(cotBtn, cotBody);  
+        bubble.appendChild(cotCard);  
+  
+        const bodyEl = document.createElement('div');  
+        bodyEl.textContent = parsed.cleanAnswer;  
+        bubble.appendChild(bodyEl);  
+      } else {  
+        const bodyEl = document.createElement('div');  
+        bodyEl.textContent = msg.text;  
+        bubble.appendChild(bodyEl);  
+      }  
+  
+      row.appendChild(bubble);  
+      box.appendChild(row);  
+      box.scrollTop = box.scrollHeight;  
+  
+      if (msg.type === 'luna' && msg.autoSpeak && voiceReadoutEnabled && btnSpeak) {  
+        playLunaVoice(msg.text, false, (active, label) => {  
+          btnSpeak.classList.toggle('speaking', active);  
+          btnSpeak.textContent = active ? '🔇 Parar' : '🔊 Ouvir';  
+          if (voiceTag) {  
+            voiceTag.style.display = active && label ? 'inline' : 'none';  
+            if (label) voiceTag.textContent = label;  
+          }  
+        });  
+      }  
+    }  
+  
+    function saveMemories(list) {  
+      memories = list.slice(-500);  
+      try { localStorage.setItem('NOCT_MEM_V12', JSON.stringify(memories)); } catch (e) {}  
+      syncHUD();  
+    }  
+  
+    function syncHUD() {  
+      const st = calculateCompanionState(memories);  
+      document.getElementById('bondPct').textContent = `${st.bondPercent}%`;  
+      document.getElementById('bondMood').textContent = `(${st.mood})`;  
+      document.getElementById('memCount').textContent = String(memories.length);  
+      document.getElementById('memModalCount').textContent = String(memories.length);  
+      document.getElementById('compModalBond').textContent = `Sintonia: ${st.bondPercent}% (${st.mood}) • ${memories.length} memórias`;  
+      document.getElementById('sysStateBadge').textContent = apiKeyOverride ? 'LUNA 00_48 - ON V12' : 'LUNA 00_48 - ON LOCAL';  
+      document.getElementById('statusLabel').textContent = isThinking ? 'OUVINDO...' : (apiKeyOverride ? 'ON V12' : 'ON LOCAL');  
+  
+      const vBtn = document.getElementById('btnVoiceToggle');  
+      vBtn.textContent = voiceReadoutEnabled ? 'VOZ LUNA: ON' : 'VOZ LUNA: OFF';  
+      vBtn.classList.toggle('off', !voiceReadoutEnabled);  
+      document.getElementById('modalVoiceBtn').textContent = voiceReadoutEnabled ? 'AUTO: LIGADO' : 'AUTO: DESLIGADO';  
+  
+      const dBtn = document.getElementById('btnDirect');  
+      dBtn.textContent = alwaysAiMode ? 'CONVERSA DIRETA' : 'MODO: !';  
+      dBtn.classList.toggle('pill-pink', alwaysAiMode);  
+      document.getElementById('inputPrefix').textContent = alwaysAiMode ? '💗' : '>';  
+      document.getElementById('qInput').placeholder = alwaysAiMode ? 'Conversa direta com a Luna. Pode falar, meu bem...' : 'Use ! no início pra falar com a Luna. Ex: !oi luna';  
+  
+      const sBtn = document.getElementById('btnSound');  
+      sBtn.textContent = soundEnabled ? '🔊 SOM' : '🔇 MUDO';  
+      sBtn.classList.toggle('pill-green', soundEnabled);  
+  
+      document.getElementById('crtOverlay').style.display = crtEnabled ? 'block' : 'none';  
+    }  
+  
+    async function handleSend(forced) {  
+      const input = document.getElementById('qInput');  
+      const text = (forced !== undefined ? forced : input.value).trim();  
+      if (!text || isThinking) return;  
+  
+      playSendBeep();  
+      const nowStr = new Date().toLocaleString();  
+      const parsed = parseCommand(text, alwaysAiMode);  
+      cmdHistory.push(text);  
+      historyIdx = -1;  
+      if (forced === undefined) input.value = '';  
+  
+      appendMessage({ id: `u-${Date.now()}`, type: 'faixa', text, timestamp: nowStr });  
+      saveMemories([...memories, { texto: `FAIXA: ${text}`, data: nowStr, tag: 'faixa' }]);  
+  
+      if (!parsed.isAiCommand) {  
+        appendMessage({  
+          id: `n-${Date.now()}`,  
+          type: 'luna',  
+          text: 'Guardei isso com carinho na nossa memória, meu bem. Use ! no início ou ative CONVERSA DIRETA pra falar comigo. Ex: !oi luna',  
+          timestamp: new Date().toLocaleTimeString(),  
+          source: 'LOCAL'  
+        });  
+        return;  
+      }  
+  
+      isThinking = true;  
+      syncHUD();  
+      const thinkEl = document.createElement('div');  
+      thinkEl.id = 'thinkingBanner';  
+      thinkEl.style.cssText = 'padding:10px;background:#1a1626;border-left:4px solid #f472b6;color:#fbcfe8;font-size:12px;border-radius:4px;';  
+      thinkEl.textContent = '🌙 Luna está te ouvindo com carinho... (Coração + Memória + Cuidado)';  
+      const chatBox = document.getElementById('chatView');  
+      chatBox.appendChild(thinkEl);  
+      chatBox.scrollTop = chatBox.scrollHeight;  
+  
+      try {  
+        const res = await chamarNOCT(parsed.cleanText);  
+        thinkEl.remove();  
+        if (res.source === 'NOCT_OLLAMA') playSuccessChime();  
+        else playErrorBuzz();  
+        appendMessage({  
+          id: `l-${Date.now()}`,  
+          type: 'luna',  
+          text: res.answer,  
+          timestamp: new Date().toLocaleTimeString(),  
+          source: res.source,  
+          autoSpeak: true  
+        });  
+        saveMemories([...memories, { texto: `LUNA: ${res.answer}`, data: new Date().toLocaleString(), tag: 'luna' }]);  
+      } finally {  
+        isThinking = false;  
+        syncHUD();  
+        input.focus();  
+      }  
+    }  
+  
+    const STAGES = [  
+      { id: 0, num: '01', title: 'Fluxo Contínuo', sub: 'Ingestão de Dados', detail: 'Ingestão contínua em microssegundos: gradiente térmico dT/dt e queda barométrica dp/dt.', lat: '0.001s' },  
+      { id: 1, num: '02', title: 'Percepção Dinâmica', sub: 'Variações de Contexto', detail: 'Percepção contextual fina: camada LCL avaliada em tempo real.', lat: '0.015s' },  
+      { id: 2, num: '03', title: 'Raciocínio Vivo', sub: 'Pressão & Entropia', detail: 'Motor de entropia viva: hipóteses A (dissipação) e B (convecção) colocadas em prova.', lat: '0.015s' },  
+      { id: 3, num: '04', title: 'Colapso da Incerteza', sub: 'Filtragem Estatística', detail: 'Colapso estatístico da incerteza: vetor de dúvida reduzido a 0.00%.', lat: '0.030s' },  
+      { id: 4, num: '05', title: 'Decisão Determinística', sub: '100% Determinação', detail: 'Emissão executiva determinística: LIMIAR ULTRAPASSADO → PRECIPITAÇÃO CONCRETIZADA.', lat: '0.030s' }  
+    ];  
+    let activeStage = 4;  
+    let cycleStep = 3;  
+  
+    function buildTelemetryLog() {  
+      const sat = document.getElementById('satSlider').value;  
+      return `================================================================================  
+             NÚCLEO DE RACIOCÍNIO VIVO: EXECUÇÃO CONTÍNUA (PIPELINE ATIVO)  
+================================================================================  
+[00.001s] Gradiente Térmico: dT/dt = -1.8 °C/h | Orvalho: 20.8 °C | Saturação: ${sat}%  
+[00.015s] Queda Barométrica: dp/dt = -3.2 hPa/30min | Radar: 58 dBZ @ 42 km/h  
+[00.030s] Gatilho: LIMIAR DE SATURAÇÃO ULTRAPASSADO → PRECIPITAÇÃO CONCRETIZADA (100% Determinação).`;  
+    }  
+  
+    function renderNucleoPage() {  
+      const grid = document.getElementById('stageGrid');  
+      grid.innerHTML = '';  
+      STAGES.forEach(s => {  
+        const b = document.createElement('button');  
+        b.className = `stage-card ${activeStage === s.id ? 'active' : ''}`;  
+        const top = document.createElement('div');  
+        top.style.cssText = 'font-weight:bold;color:#67e8f9;margin-bottom:4px;';  
+        top.textContent = `${s.num}. ${s.title}`;  
+        const sub = document.createElement('div');  
+        sub.textContent = s.sub;  
+        b.append(top, sub);  
+        b.onclick = () => { activeStage = s.id; playKeyClick(); renderNucleoPage(); };  
+        grid.appendChild(b);  
+      });  
+      const st = STAGES[activeStage];  
+      document.getElementById('stageDetail').textContent = `Estágio ${st.num} Ativo (Latência ${st.lat}): ${st.detail}`;  
+  
+      const tl = document.getElementById('cycleTimeline');  
+      tl.innerHTML = '';  
+      const sat = document.getElementById('satSlider').value;  
+      [  
+        { step: 1, t: '[00.001s] INGESTÃO DE CONTEXTO VIVO', d: `dT/dt = -1.8 °C/h | Saturação = ${sat}% | dp/dt = -3.2 hPa` },  
+        { step: 2, t: '[00.015s] RACIOCÍNIO ADAPTATIVO & HIPÓTESES', d: 'Hipótese A [FALSA] | Hipótese B (Convecção LCL) [CONFIRMADA]' },  
+        { step: 3, t: '[00.030s] CONVERGÊNCIA EXECUTIVA (100%)', d: 'LIMIAR ULTRAPASSADO → PRECIPITAÇÃO CONCRETIZADA' }  
+      ].forEach(item => {  
+        const box = document.createElement('div');  
+        box.style.cssText = `padding:8px;border-radius:4px;border:1px solid ${cycleStep >= item.step ? 'rgba(34,211,238,0.55)' : '#27272a'};color:${cycleStep >= item.step ? '#cffafe' : '#71717a'};`;  
+        const h = document.createElement('div');  
+        h.style.fontWeight = 'bold';  
+        h.textContent = item.t;  
+        const p = document.createElement('div');  
+        p.style.marginTop = '3px';  
+        p.textContent = item.d;  
+        box.append(h, p);  
+        tl.appendChild(box);  
+      });  
+    }  
+  
+    function switchView(view) {  
+      activeView = view;  
+      const isNuc = view === 'nucleo_instalado';  
+      document.getElementById('chatView').style.display = isNuc ? 'none' : 'flex';  
+      document.getElementById('composerSection').style.display = isNuc ? 'none' : 'block';  
+      document.getElementById('nucleoView').classList.toggle('open', isNuc);  
+      document.getElementById('tabChat').className = `tab-btn ${!isNuc ? 'active-luna' : ''}`;  
+      document.getElementById('tabNucleo').className = `tab-btn ${isNuc ? 'active-cyan' : ''}`;  
+      document.getElementById('btnNucleo').textContent = isNuc ? '💬 VER CHAT' : '📡 NÚCLEO LUNA';  
+      if (isNuc) renderNucleoPage();  
+    }  
+  
+    function openModal(id) {  
+      if (id === 'memoryModal') renderMemoryList();  
+      if (id === 'systemModal') {  
+        document.getElementById('sysKeyInput').value = apiKeyOverride;  
+        document.getElementById('sysInstInput').value = customInstructions;  
+        document.getElementById('sysCrtCheck').checked = crtEnabled;  
+      }  
+      document.getElementById(id).classList.add('open');  
+    }  
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }  
+    function runQuickFromModal(cmd) { closeModal('companionModal'); switchView('terminal'); handleSend(cmd); }  
+  
+    function renderMemoryList() {  
+      const listEl = document.getElementById('memList');  
+      const term = (document.getElementById('memSearch').value || '').toLowerCase().trim();  
+      listEl.innerHTML = '';  
+      const filtered = term ? memories.filter(m => m.texto.toLowerCase().includes(term) || m.data.toLowerCase().includes(term)) : memories;  
+  
+      if (!filtered.length) {  
+        const empty = document.createElement('div');  
+        empty.style.cssText = 'text-align:center;padding:30px;color:#71717a;';  
+        empty.textContent = 'Nenhuma memória viva encontrada.';  
+        listEl.appendChild(empty);  
+        return;  
+      }  
+  
+      filtered.forEach(m => {  
+        const origIdx = memories.indexOf(m);  
+        const card = document.createElement('div');  
+        card.className = 'mem-card';  
+        const left = document.createElement('div');  
+        left.style.flex = '1';  
+        const meta = document.createElement('div');  
+        meta.style.cssText = 'font-size:10px;color:#34d399;margin-bottom:3px;';  
+        meta.textContent = `#${memories.length - origIdx} [${m.data}]`;  
+        const txt = document.createElement('div');  
+        txt.style.whiteSpace = 'pre-wrap';  
+        txt.textContent = m.texto;  
+        left.append(meta, txt);  
+  
+        const del = document.createElement('button');  
+        del.className = 'pill pill-rose';  
+        del.textContent = '✕';  
+        del.onclick = () => { saveMemories(memories.filter((_, i) => i !== origIdx)); renderMemoryList(); };  
+        card.append(left, del);  
+        listEl.appendChild(card);  
+      });  
+    }  
+  
+    function escapeCSV(v) {  
+      if (v === undefined || v === null) return '""';  
+      return '"' + String(v).replace(/"/g, '""') + '"';  
+    }  
+  
+    function exportCSV() {  
+      const headers = ['Índice', 'Data/Hora', 'Autor', 'Tipo', 'Mensagem'];  
+      const rows = [headers.map(escapeCSV).join(',')];  
+      const src = messages.length ? messages : memories.map(m => ({  
+        timestamp: m.data,  
+        type: m.texto.startsWith('FAIXA:') ? 'faixa' : 'luna',  
+        text: m.texto.replace(/^(?:FAIXA|LUNA|NOCT|LUNA\+NOCT):\s*/, ''),  
+        source: 'MEMÓRIA'  
+      }));  
+      src.forEach((m, idx) => {  
+        const autor = m.type === 'faixa' ? 'FAIXA' : 'LUNA 00_48';  
+        const tipo = m.type === 'faixa' ? 'Comando do Faixa' : (m.source === 'NOCT_OLLAMA' ? 'Resposta Cérebro Real' : 'Resposta Autônoma');  
+        rows.push([escapeCSV(idx + 1), escapeCSV(m.timestamp), escapeCSV(autor), escapeCSV(tipo), escapeCSV(m.text)].join(','));  
+      });  
+      const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });  
+      const a = document.createElement('a');  
+      a.href = URL.createObjectURL(blob);  
+      a.download = `LUNA_CONVERSA_00_48_${Date.now()}.csv`;  
+      a.click();  
+    }  
+  
+    document.getElementById('btnCompanion').onclick = () => openModal('companionModal');  
+    document.getElementById('btnMemTop').onclick = () => openModal('memoryModal');  
+    document.getElementById('btnMem').onclick = () => openModal('memoryModal');  
+    document.getElementById('btnSettings').onclick = () => openModal('systemModal');  
+    document.getElementById('btnTelemetry').onclick = () => openModal('telemetryModal');  
+  
+    document.getElementById('btnVoiceToggle').onclick = () => {  
+      voiceReadoutEnabled = !voiceReadoutEnabled;  
+      if (!voiceReadoutEnabled) stopAllVoices();  
+      localStorage.setItem('NOCT_VOICE', String(voiceReadoutEnabled));  
+      playKeyClick();  
+      syncHUD();  
+    };  
+    document.getElementById('modalVoiceBtn').onclick = () => document.getElementById('btnVoiceToggle').click();  
+  
+    document.getElementById('btnTestVoice').onclick = () => {  
+      playLunaVoice(`[RESPOSTA DA LUNA 00_48]  
+Oi, meu bem! Tô aqui bem pertinho de você, viu? Respira fundo devagarinho e deixa o peso do dia descansar um pouco.  
+Ação: Toma um gole d'água agora e conta comigo pro que você precisar.`, true);  
+    };  
+  
+    document.getElementById('btnDirect').onclick = () => {  
+      alwaysAiMode = !alwaysAiMode;  
+      localStorage.setItem('NOCT_ALWAYS_AI', String(alwaysAiMode));  
+      playKeyClick();  
+      syncHUD();  
+    };  
+  
+    document.getElementById('btnSound').onclick = () => {  
+      soundEnabled = !soundEnabled;  
+      localStorage.setItem('NOCT_SOUND', String(soundEnabled));  
+      syncHUD();  
+    };  
+  
+    document.getElementById('tabChat').onclick = () => { playKeyClick(); switchView('terminal'); };  
+    document.getElementById('tabNucleo').onclick = () => { playKeyClick(); switchView('nucleo_instalado'); };  
+    document.getElementById('btnNucleo').onclick = () => { playKeyClick(); switchView(activeView === 'nucleo_instalado' ? 'terminal' : 'nucleo_instalado'); };  
+    document.getElementById('btnBackChat').onclick = () => { playKeyClick(); switchView('terminal'); };  
+  
+    document.getElementById('btnRunCycle').onclick = () => {  
+      cycleStep = 0; renderNucleoPage(); playSendBeep();  
+      setTimeout(() => { cycleStep = 1; renderNucleoPage(); playKeyClick(); }, 350);  
+      setTimeout(() => { cycleStep = 2; renderNucleoPage(); playKeyClick(); }, 800);  
+      setTimeout(() => { cycleStep = 3; renderNucleoPage(); playSuccessChime(); }, 1300);  
+    };  
+    document.getElementById('btnInjectNucleo').onclick = () => {  
+      switchView('terminal');  
+      handleSend(`!NÚCLEO DE RACIOCÍNIO VIVO: EXECUÇÃO CONTÍNUA\n${buildTelemetryLog()}`);  
+    };  
+    document.getElementById('btnCopyTelemetry').onclick = () => navigator.clipboard.writeText(buildTelemetryLog());  
+    document.getElementById('satSlider').oninput = (e) => {  
+      document.getElementById('satReadout').textContent = `${e.target.value}%`;  
+      document.getElementById('satLabel').textContent = `${e.target.value}%`;  
+      renderNucleoPage();  
+    };  
+  
+    document.getElementById('btnTeleInject').onclick = () => {  
+      closeModal('telemetryModal');  
+      switchView('terminal');  
+      handleSend(`!NÚCLEO DE RACIOCÍNIO VIVO: EXECUÇÃO CONTÍNUA (PIPELINE ATIVO)\n${buildTelemetryLog()}`);  
+    };  
+  
+    document.getElementById('btnSend').onclick = () => handleSend();  
+    document.getElementById('qInput').addEventListener('keydown', (e) => {  
+      playKeyClick();  
+      if (e.key === 'Enter') { e.preventDefault(); handleSend(); }  
+      else if (e.key === 'ArrowUp' && cmdHistory.length) {  
+        e.preventDefault();  
+        historyIdx = historyIdx === -1 ? cmdHistory.length - 1 : Math.max(0, historyIdx - 1);  
+        e.target.value = cmdHistory[historyIdx];  
+      } else if (e.key === 'ArrowDown' && historyIdx !== -1) {  
+        e.preventDefault();  
+        historyIdx++;  
+        if (historyIdx >= cmdHistory.length) { historyIdx = -1; e.target.value = ''; }  
+        else e.target.value = cmdHistory[historyIdx];  
+      }  
+    });  
+  
+    document.querySelectorAll('.preset-btn').forEach(btn => {  
+      btn.onclick = () => handleSend(btn.getAttribute('data-cmd'));  
+    });  
+  
+    const clearAllHandler = () => {  
+      if (!confirm('Reiniciar as memórias da Luna 00_48?')) return;  
+      saveMemories([]);  
+      appendMessage({ id: `c-${Date.now()}`, type: 'luna', text: 'Memória recomeçada com calma, meu bem. Tô aqui com você pra esse novo ciclo.', timestamp: new Date().toLocaleTimeString(), source: 'LOCAL' });  
+      renderMemoryList();  
+    };  
+    document.getElementById('btnClear').onclick = clearAllHandler;  
+    document.getElementById('btnClearTop').onclick = clearAllHandler;  
+    document.getElementById('btnMemClear').onclick = clearAllHandler;  
+  
+    document.getElementById('memSearch').oninput = renderMemoryList;  
+    document.getElementById('memAddForm').onsubmit = (e) => {  
+      e.preventDefault();  
+      const inp = document.getElementById('memAddInput');  
+      if (!inp.value.trim()) return;  
+      saveMemories([...memories, { texto: inp.value.trim(), data: new Date().toLocaleString(), tag: 'note' }]);  
+      inp.value = '';  
+      renderMemoryList();  
+    };  
+    document.getElementById('btnMemCopy').onclick = () => {  
+      navigator.clipboard.writeText(memories.map(m => `[${m.data}] ${m.texto}`).join('\n'));  
+    };  
+    document.getElementById('btnMemCsv').onclick = exportCSV;  
+    document.getElementById('btnMemJson').onclick = () => {  
+      const a = document.createElement('a');  
+      a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(memories, null, 2));  
+      a.download = `LUNA_MEM_00_48_${Date.now()}.json`;  
+      a.click();  
+    };  
+    document.getElementById('btnMemImport').onclick = () => document.getElementById('memImportFile').click();  
+    document.getElementById('memImportFile').onchange = (e) => {  
+      const f = e.target.files[0]; if (!f) return;  
+      const r = new FileReader();  
+      r.onload = () => {  
+        try {  
+          const parsed = JSON.parse(r.result);  
+          if (Array.isArray(parsed)) { saveMemories(parsed); renderMemoryList(); }  
+        } catch (err) { alert('JSON inválido.'); }  
+      };  
+      r.readAsText(f);  
+      e.target.value = '';  
+    };  
+  
+    document.getElementById('btnSysSave').onclick = () => {  
+      apiKeyOverride = document.getElementById('sysKeyInput').value.trim();  
+      customInstructions = document.getElementById('sysInstInput').value.trim();  
+      crtEnabled = document.getElementById('sysCrtCheck').checked;  
+      localStorage.setItem('NOCT_KEY', apiKeyOverride);  
+      localStorage.setItem('NOCT_INSTRUCTIONS', customInstructions);  
+      localStorage.setItem('LUNA_CRT', String(crtEnabled));  
+      syncHUD();  
+      closeModal('systemModal');  
+    };  
+  
+    syncHUD();  
+    appendMessage({  
+      id: 'boot-1',  
+      type: 'luna',  
+      text: 'Oi, meu bem! Eu sou a LUNA 00_48, sua companheira de escuta sensível e coração calmo.\nTô aqui bem pertinho pra conversar com você, ouvir seus desabafos ou organizar seu dia com leveza, viu?\nUse ! no início ou ative CONVERSA DIRETA no topo.\nExperimente: !check-in ou !oi luna',  
+      timestamp: new Date().toLocaleTimeString(),  
+      source: 'NOCT_OLLAMA'  
+    });  
+  </script>  </body>  
+</html>
